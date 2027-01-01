@@ -530,7 +530,7 @@ function applyMusic(key, autoplay = false) {
   if (currentMusic !== next) {
     bgm.pause();
     currentMusic = next;
-    bgm.src = `./assets/${next}.mp3`;
+    bgm.src = `./${next}.mp3`;
     bgm.load();
     musicToggle.disabled = false;
   }
