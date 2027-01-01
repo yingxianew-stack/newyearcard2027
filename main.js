@@ -530,7 +530,7 @@ function applyMusic(key, autoplay = false) {
   if (currentMusic !== next) {
     bgm.pause();
     currentMusic = next;
-    bgm.src = `./${next}.mp3`;
+    bgm.src = `./${next}.mp3?v=202701011552`;
     bgm.load();
     musicToggle.disabled = false;
   }
@@ -664,6 +664,7 @@ function syncInputs() {
 
 function clearIncomingCard() {
   receivedNote.hidden = true;
+  document.getElementById("sharePanel").hidden = true;
   if (location.hash.startsWith("#card=")) {
     try {
       history.replaceState(null, "", `${location.pathname}${location.search}`);
@@ -732,8 +733,26 @@ async function copyText(text) {
   if (!copied) throw new Error("copy unavailable");
 }
 
+async function presentShareFallback(url) {
+  const panel = document.getElementById("sharePanel");
+  const input = document.getElementById("shareLink");
+  input.value = url;
+  panel.hidden = false;
+  input.focus({ preventScroll: true });
+  input.select();
+  input.setSelectionRange(0, input.value.length);
+  panel.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "nearest" });
+  try {
+    await copyText(url);
+    showToast("链接已复制，可直接发送");
+  } catch {
+    showToast("请长按链接复制");
+  }
+}
+
 async function shareCard() {
   if (!validate()) return;
+  document.getElementById("sharePanel").hidden = true;
   const url = shareURL();
   const shareData = {
     title: `${state.name}的2027新年贺卡`,
@@ -749,12 +768,7 @@ async function shareCard() {
       if (error && error.name === "AbortError") return;
     }
   }
-  try {
-    await copyText(url);
-    showToast("链接已复制");
-  } catch {
-    showToast("暂时无法复制，请使用浏览器地址栏分享");
-  }
+  await presentShareFallback(url);
 }
 
 async function saveCard() {
@@ -843,6 +857,18 @@ form.addEventListener("submit", event => {
 });
 
 document.getElementById("shareButton").addEventListener("click", shareCard);
+document.getElementById("copyShareButton").addEventListener("click", async () => {
+  const input = document.getElementById("shareLink");
+  input.focus();
+  input.select();
+  input.setSelectionRange(0, input.value.length);
+  try {
+    await copyText(input.value);
+    showToast("链接已复制，可直接发送");
+  } catch {
+    showToast("请长按链接复制");
+  }
+});
 
 document.getElementById("resetButton").addEventListener("click", () => {
   state = { name: "", message: DEFAULT_MESSAGE, theme: "red", sticker: "lantern", music: "fresh-start" };
