@@ -530,7 +530,7 @@ function applyMusic(key, autoplay = false) {
   if (currentMusic !== next) {
     bgm.pause();
     currentMusic = next;
-    bgm.src = `./${next}.mp3?v=202701011552`;
+    bgm.src = `./${next}.mp3?v=202701011610`;
     bgm.load();
     musicToggle.disabled = false;
   }
@@ -744,31 +744,16 @@ async function presentShareFallback(url) {
   panel.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "nearest" });
   try {
     await copyText(url);
-    showToast("链接已复制，可直接发送");
+    showToast("链接已复制，去转发吧");
   } catch {
-    showToast("请长按链接复制");
+    showToast("请长按链接复制后转发");
   }
 }
 
 async function shareCard() {
   if (!validate()) return;
   document.getElementById("sharePanel").hidden = true;
-  const url = shareURL();
-  const shareData = {
-    title: `${state.name}的2027新年贺卡`,
-    text: `${state.name}给你送来新年祝福：${state.message}`,
-    url
-  };
-  if (navigator.share) {
-    try {
-      await navigator.share(shareData);
-      showToast("可以发送给朋友了");
-      return;
-    } catch (error) {
-      if (error && error.name === "AbortError") return;
-    }
-  }
-  await presentShareFallback(url);
+  await presentShareFallback(shareURL());
 }
 
 async function saveCard() {
@@ -864,9 +849,9 @@ document.getElementById("copyShareButton").addEventListener("click", async () =>
   input.setSelectionRange(0, input.value.length);
   try {
     await copyText(input.value);
-    showToast("链接已复制，可直接发送");
+    showToast("链接已复制，去转发吧");
   } catch {
-    showToast("请长按链接复制");
+    showToast("请长按链接复制后转发");
   }
 });
 
