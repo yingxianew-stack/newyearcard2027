@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E7DDD3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23CE0019'/%3E%3Cpath d='M32 12v40M12 32h40M18 18l28 28M46 18L18 46' stroke='%23E5C98F' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23F5F2EC'/%3E%3C/svg%3E">
+<meta name="description" content="直接在贺卡上写下姓名和祝福，生成并分享你的2027新年贺卡。">
+<title>把心意写进新年｜2027新年贺卡</title>
+<style>
+:root{
+  --p-paper:oklch(0.881 0.025 62);--p-cream:oklch(0.955 0.014 82);--p-vermilion:oklch(0.515 0.218 24);--p-gold:oklch(0.623 0.076 75);--p-taupe:oklch(0.704 0.034 53);--p-ink:oklch(0.29 0.028 34);
+  --bg:var(--p-paper);--surface:var(--p-cream);--text:var(--p-vermilion);--muted:oklch(0.43 0.038 39);--line:oklch(0.515 0.218 24 / .28);--button-text:var(--p-cream);
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{min-width:320px;min-height:100dvh;font:16px/1.65 var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit}
+button,select{cursor:pointer}
+button{color:inherit}
+button:disabled{cursor:not-allowed;opacity:.48}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--p-gold);outline-offset:4px}
+::selection{background:var(--p-taupe);color:var(--p-ink)}
+.page-shell{width:min(100%,560px);min-height:100dvh;margin:0 auto;padding:0 20px calc(24px + env(safe-area-inset-bottom))}
+.masthead{min-height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-weight:700;letter-spacing:.12em}
+.text-button{min-width:44px;min-height:44px;border:0;background:transparent;font-size:14px;text-decoration:underline;text-underline-offset:5px;transition:opacity .2s ease-out}
+.text-button:hover{opacity:.62}
+.intro{padding:28px 0 24px}
+.intro h1{max-width:9em;font:600 40px/1.22 var(--serif);letter-spacing:.02em}
+.intro h1 span{position:relative;display:inline-block}
+.intro h1 svg{position:absolute;left:-3%;bottom:-9px;width:106%;height:14px;overflow:visible}
+.received{margin-bottom:20px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-family:var(--serif);line-height:1.6}
+.canvas-frame{position:relative;container-type:inline-size;background:var(--surface);box-shadow:0 20px 45px oklch(0.29 0.028 34 / .13)}
+.music-toggle{position:absolute;z-index:3;top:10px;right:10px;min-width:44px;min-height:44px;padding:8px;display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:#E5C98F;font-size:12px;line-height:1;transition:opacity .2s ease-out}
+.music-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.music-toggle[aria-pressed="false"]{opacity:.62}
+.music-toggle[aria-pressed="false"] .sound-wave{display:none}
+#cardCanvas{display:block;width:100%;height:auto;aspect-ratio:3/4;touch-action:manipulation;cursor:crosshair}
+#cardCanvas:active{transform:scale(.997)}
+.card-input-layer{position:absolute;inset:0;pointer-events:none}
+.card-edit{display:block;border:0;border-radius:0;background:transparent;color:inherit;padding:0;outline:none;caret-color:currentColor;pointer-events:auto}
+.card-edit::placeholder{color:currentColor;opacity:.55}
+.card-edit:focus-visible,.card-edit[aria-invalid="true"]{outline:1px dashed currentColor;outline-offset:5px}
+.card-message:placeholder-shown{height:12%}
+.card-edit:placeholder-shown:not(:focus){outline:1px dashed currentColor;outline-offset:5px}
+.card-edit:placeholder-shown:not(:focus)::placeholder{opacity:.85}
+.card-message{position:absolute;left:8.9%;top:35.8%;width:76%;height:40.5%;resize:none;overflow:hidden;color:#F5F2EC;font-family:var(--serif);font-size:5.74cqw;font-weight:500;line-height:1.62}
+.card-signature{position:absolute;left:8.9%;top:calc(82.2% - 12px);width:66%;min-height:44px;display:flex;align-items:center;gap:.7cqw;color:#F0DED3;font:400 clamp(16px,3.24cqw,35px)/1.3 var(--sans);pointer-events:none}
+.card-signature span{flex:none}
+.card-name{width:100%;min-width:0;min-height:44px;font:inherit;line-height:inherit}
+.card-signature:has(.card-name:placeholder-shown){gap:0}
+.card-signature:has(.card-name:placeholder-shown) span{display:none}
+.canvas-frame.exporting .card-input-layer{visibility:hidden}
+.preview-hint{margin:12px 0 24px;color:var(--muted);font-size:12px}
+.tools{padding-top:20px;border-top:1px solid var(--line)}
+.field{margin-bottom:16px}
+.field label{display:block;margin-bottom:4px;font-weight:650;font-size:15px}
+.field select{display:block;width:100%;min-height:48px;padding:6px 24px 6px 0;border:0;border-bottom:2px solid var(--text);border-radius:0;appearance:none;-webkit-appearance:none;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7 5 5 5-5' fill='none' stroke='%23CE0019' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:18px;color:var(--p-ink);outline:none;font-size:16px;text-overflow:ellipsis;transition:border-color .2s ease-out,background-color .2s ease-out}
+.field select:focus{border-bottom-color:var(--p-gold);background-color:oklch(0.955 0.014 82 / .35)}
+.field select option{color:#3B2926;background:#F5F2EC}
+.select-row{display:grid;grid-template-columns:1fr;gap:0}
+.error{margin:0 0 12px;font-size:13px;color:var(--text)}
+.error:empty{display:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.action{min-height:52px;padding:10px 14px;border:1px solid var(--text);border-radius:0;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:650;transition:transform .2s ease-out,background-color .2s ease-out,color .2s ease-out}
+.action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.action.primary{background:var(--text);color:var(--button-text)}
+.action.secondary{background:transparent;color:var(--text)}
+.action:hover{transform:translateY(-2px)}
+.action:active{transform:scale(.98)}
+.toast{position:fixed;z-index:10;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 40px);padding:12px 18px;background:var(--p-ink);color:var(--p-cream);font-size:14px;line-height:1.5;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s ease-out,transform .2s ease-out}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.music-credit{margin-top:22px;color:var(--muted);font-size:10px;line-height:1.6;text-align:center}
+.music-credit summary{min-height:44px;line-height:44px;cursor:pointer}
+.music-credit ul{list-style:none;margin:4px 0 8px}
+.music-credit p{margin-top:8px}
+.music-credit a{color:inherit;text-underline-offset:3px}
+@media (min-width:768px){.page-shell{padding-left:28px;padding-right:28px}.intro{padding-top:36px}.intro h1{font-size:46px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}#cardCanvas:active,.action:hover,.action:active{transform:none}}
+</style>
+</head>
+<body id="top">
+<div class="page-shell">
+  <header class="masthead">
+    <div class="brand">岁序 · 2027</div>
+    <button class="text-button" id="resetButton" type="button">重写</button>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="pageTitle">
+      <h1 id="pageTitle">把心意，<br>写进<span>新年<svg viewBox="0 0 120 14" aria-hidden="true"><path d="M2 9 C28 2, 45 13, 70 7 S105 3, 118 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>。</h1>
+    </section>
+    <aside class="received" id="receivedNote" hidden></aside>
+    <section class="preview" aria-label="贺卡预览与编辑">
+      <div class="canvas-frame" id="canvasFrame" data-theme="red">
+        <canvas id="cardCanvas" width="1080" height="1440" tabindex="0" role="img" aria-label="2027新年贺卡预览">你的浏览器不支持画布，请更换浏览器后重试。</canvas>
+        <div class="card-input-layer">
+          <textarea id="messageInput" class="card-edit card-message" name="message" maxlength="80" placeholder="点这里写祝福" aria-label="在贺卡上填写祝福" aria-describedby="messageError" spellcheck="false"></textarea>
+          <div class="card-signature"><span aria-hidden="true">——</span><input id="nameInput" class="card-edit card-name" name="name" type="text" maxlength="12" autocomplete="name" enterkeyhint="done" placeholder="点这里署名" aria-label="在贺卡上填写姓名" aria-describedby="nameError"></div>
+        </div>
+        <button class="music-toggle" id="musicToggle" type="button" aria-pressed="false" aria-label="播放背景音乐" title="播放背景音乐"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/><path class="sound-wave" d="M21 5v4"/></svg><span>音乐</span></button>
+      </div>
+      <p class="preview-hint">点空白放烟花</p>
+    </section>
+    <section class="tools" aria-label="贺卡选项">
+      <form id="cardForm" novalidate>
+        <p class="error" id="nameError" aria-live="polite"></p>
+        <p class="error" id="messageError" aria-live="polite"></p>
+        <div class="select-row">
+          <div class="field">
+            <label for="inspirationSelect">灵感</label>
+            <select id="inspirationSelect" aria-label="选择一句祝福，可再修改">
+              <option value="">选一句祝福</option>
+              <option value="愿新的一年，所行皆坦途，所遇皆温柔。">所行坦途，所遇温柔</option>
+              <option value="愿新岁有新喜，平安常相伴；我们更高处见。">新岁有喜，平安相伴</option>
+              <option value="把过去收好，把期待打开。2027，愿你自在生长，万事有光。">自在生长，万事有光</option>
+              <option value="愿你新的一年，日子有盼，生活有甜，身边有暖，心中有光。">日子有盼，生活有甜</option>
+              <option value="愿你新岁有趣有盼，把平凡的日子过得热气腾腾。">有趣有盼，热气腾腾</option>
+              <option value="愿新的一年，努力都有回响，期待都有答案，喜乐常与你相逢。">努力有回响，喜乐常相逢</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="stickerSelect">贴纸</label>
+            <select id="stickerSelect" name="sticker">
+              <option value="lantern">提灯小羊</option>
+              <option value="firework">烟花小羊</option>
+              <option value="fortune">送福小羊</option>
+              <option value="ingot">元宝小羊</option>
+              <option value="heart">爱心小羊</option>
+              <option value="star">摘星小羊</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="musicSelect">音乐</label>
+            <select id="musicSelect" name="music">
+              <option value="fresh-start">动感新程 · Fresh Start</option>
+              <option value="birthday">快乐派对 · Birthday</option>
+              <option value="good-vibes">美好氛围 · Good Vibes</option>
+              <option value="shiny-day">闪耀晴天 · Shiny Day</option>
+              <option value="tropical-dream">热带假日 · Tropical Dream</option>
+              <option value="never-give-up">向前奔赴 · Never Give Up</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="action primary" type="submit" id="saveButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 15v5h16v-5"/></svg>保存图片</button>
+          <button class="action secondary" type="button" id="shareButton"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/></svg>分享</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <details class="music-credit">
+    <summary>音乐署名与授权</summary>
+    <ul>
+      <li><a href="https://www.free-stock-music.com/roa-music-fresh-start.html" target="_blank" rel="noopener noreferrer">Fresh Start</a> — <a href="https://soundcloud.com/roa_music1031" target="_blank" rel="noopener noreferrer">Roa Music</a> · CC BY 3.0</li>
+      <li><a href="https://www.free-stock-music.com/liqwyd-birthday.html" target="_blank" rel="noopener noreferrer">Birthday</a> — <a href="https://www.liqwydmusic.com" target="_blank" rel="noopener noreferrer">LiQWYD</a> · CC BY 3.0</li>
+      <li><a href="https://www.free-stock-music.com/alex-productions-good-vibes.html" target="_blank" rel="noopener noreferrer">Good Vibes</a> — <a href="https://onsound.eu/" target="_blank" rel="noopener noreferrer">Alex-Productions</a> · CC BY 3.0</li>
+      <li><a href="https://www.free-stock-music.com/roa-music-shiny-day.html" target="_blank" rel="noopener noreferrer">Shiny Day</a> — <a href="https://soundcloud.com/roa_music1031" target="_blank" rel="noopener noreferrer">Roa Music</a> · CC BY 3.0</li>
+      <li><a href="https://www.free-stock-music.com/surf-house-productions-tropical-dream.html" target="_blank" rel="noopener noreferrer">Tropical Dream</a> — Surf House Productions · CC BY 4.0</li>
+      <li><a href="https://www.free-stock-music.com/jay-someday-never-give-up.html" target="_blank" rel="noopener noreferrer">Never Give Up</a> — <a href="https://soundcloud.com/jaysomeday" target="_blank" rel="noopener noreferrer">Jay Someday</a> · CC BY 3.0</li>
+    </ul>
+    <p>Royalty Free Music by <a href="https://www.free-stock-music.com" target="_blank" rel="noopener noreferrer">Free Stock Music</a> · <a href="https://creativecommons.org/licenses/by/3.0/deed.en_US" target="_blank" rel="noopener noreferrer">CC BY 3.0</a> / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+  </details>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- 六首音乐均为 Free Stock Music 授权的欧美动感曲目，完整署名与许可见页脚。 -->
+<audio id="bgm" src="./assets/fresh-start.mp3" loop preload="auto" playsinline></audio>
+<script defer src="./src/main.js"></script>
+</body>
+</html>
