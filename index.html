@@ -72,6 +72,11 @@ button:disabled{cursor:not-allowed;opacity:.48}
 .action.secondary{background:transparent;color:var(--text)}
 .action:hover{transform:translateY(-2px)}
 .action:active{transform:scale(.98)}
+.share-panel{margin-top:16px}
+.share-panel label{display:block;margin-bottom:6px;color:var(--muted);font-size:13px}
+.share-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.share-link-row input{width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--p-ink);font-size:14px}
+.share-copy{min-width:64px;min-height:48px;border:1px solid var(--text);background:transparent;color:var(--text);font-weight:650}
 .toast{position:fixed;z-index:10;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 40px);padding:12px 18px;background:var(--p-ink);color:var(--p-cream);font-size:14px;line-height:1.5;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s ease-out,transform .2s ease-out}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .music-credit{margin-top:22px;color:var(--muted);font-size:10px;line-height:1.6;text-align:center}
@@ -149,6 +154,13 @@ button:disabled{cursor:not-allowed;opacity:.48}
           <button class="action primary" type="submit" id="saveButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 15v5h16v-5"/></svg>保存图片</button>
           <button class="action secondary" type="button" id="shareButton"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/></svg>分享</button>
         </div>
+        <div class="share-panel" id="sharePanel" hidden>
+          <label for="shareLink">贺卡链接，可长按复制发送</label>
+          <div class="share-link-row">
+            <input id="shareLink" type="text" inputmode="url" autocomplete="off" readonly>
+            <button class="share-copy" id="copyShareButton" type="button">复制</button>
+          </div>
+        </div>
       </form>
     </section>
   </main>
@@ -167,7 +179,7 @@ button:disabled{cursor:not-allowed;opacity:.48}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!-- 六首音乐均为 Free Stock Music 授权的欧美动感曲目，完整署名与许可见页脚。 -->
-<audio id="bgm" src="./fresh-start.mp3" loop preload="auto" playsinline></audio>
-<script defer src="./main.js"></script>
+<audio id="bgm" src="./fresh-start.mp3?v=202701011552" loop preload="auto" playsinline></audio>
+<script defer src="./main.js?v=202701011552"></script>
 </body>
 </html>
