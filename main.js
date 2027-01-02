@@ -163,7 +163,8 @@ function drawStar(x, y, outer, inner = outer * .45) {
 
 function drawSheepSticker(type, palette) {
   ctx.save();
-  ctx.translate(835, 390);
+  ctx.translate(520, 640);
+  ctx.scale(1.02, 1.02);
   ctx.strokeStyle = palette.accent;
   ctx.fillStyle = palette.accent;
   ctx.lineWidth = 4;
@@ -338,105 +339,188 @@ function drawSheepSticker(type, palette) {
   ctx.restore();
 }
 
+const MESSAGE_BOX = { x: 330, y: 700, width: 420, height: 250 };
+const ringRandom = seededRandom(2026);
+const ringDots = Array.from({ length: 170 }, () => {
+  const angle = ringRandom() * Math.PI * 2;
+  const radius = 315 + ringRandom() * 30;
+  return {
+    x: 540 + Math.cos(angle) * radius,
+    y: 740 + Math.sin(angle) * radius,
+    r: .8 + ringRandom() * 3.2,
+    a: .25 + ringRandom() * .65
+  };
+});
+
+function getMessageLayout() {
+  const message = state.message.trim() || "点这里写祝福";
+  let fontSize = state.message.trim() ? 44 : 46;
+  let lines = [];
+  while (fontSize >= 28) {
+    ctx.font = `600 ${fontSize}px ${SERIF}`;
+    lines = wrapText(message, MESSAGE_BOX.width);
+    if (lines.length <= 6 && lines.length * fontSize * 1.35 <= MESSAGE_BOX.height) break;
+    fontSize -= 2;
+  }
+  const lineHeight = fontSize * 1.35;
+  const visibleLines = lines.slice(0, 6);
+  const paddingTop = Math.max(0, (MESSAGE_BOX.height - visibleLines.length * lineHeight) / 2);
+  return { message, fontSize, lines: visibleLines, lineHeight, paddingTop };
+}
+
+function drawFootprints() {
+  ctx.save();
+  ctx.fillStyle = "#74695C";
+  ctx.globalAlpha = .2;
+  const steps = [
+    [480, 710, -.55], [440, 750, -.68], [400, 795, -.8],
+    [360, 845, -.92], [325, 900, -1.02], [300, 950, -1.08]
+  ];
+  for (const [x, y, angle] of steps) {
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(x + side * 7, y, 5.5, 13, angle + side * .08, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function drawBase(includeText = true) {
   const palette = palettes[state.theme] || palettes.red;
+  const paper = "#F5F2EC";
+  const red = "#CE0019";
+  const gold = "#E5C98F";
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = palette.bg;
+  ctx.fillStyle = paper;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = red;
+  ctx.fillRect(0, 790, canvas.width, canvas.height - 790);
 
-  ctx.fillStyle = palette.texture;
   for (const dot of textureDots) {
-    ctx.globalAlpha = dot.a;
+    ctx.globalAlpha = dot.a * .18;
+    ctx.fillStyle = dot.y < 790 ? red : paper;
     ctx.beginPath();
     ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  ctx.save();
-  ctx.strokeStyle = palette.accent;
-  ctx.globalAlpha = .7;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
-  ctx.beginPath();
-  ctx.moveTo(48, 154);
-  ctx.lineTo(48, 48);
-  ctx.lineTo(154, 48);
-  ctx.moveTo(canvas.width - 154, canvas.height - 48);
-  ctx.lineTo(canvas.width - 48, canvas.height - 48);
-  ctx.lineTo(canvas.width - 48, canvas.height - 154);
-  ctx.stroke();
-  ctx.restore();
-
-  drawStaticFirework(875, 300, 135, palette.accent, 28, .24);
-  drawStaticFirework(900, 1030, 96, palette.accent, 20, .17);
-  drawStaticFirework(178, 1275, 66, palette.accent, 16, .16);
+  drawStaticFirework(160, 414, 112, red, 20, .68);
+  drawStaticFirework(922, 414, 112, red, 20, .68);
+  drawStaticFirework(210, 360, 62, gold, 16, .72);
+  drawStaticFirework(870, 360, 62, gold, 16, .72);
+  drawStaticFirework(142, 1215, 88, paper, 20, .25);
+  drawStaticFirework(930, 1285, 104, paper, 24, .22);
+  drawStaticFirework(895, 1115, 52, gold, 16, .4);
 
   ctx.save();
-  ctx.textAlign = "right";
+  ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.font = `700 210px ${SANS}`;
-  ctx.strokeStyle = palette.primary;
-  ctx.globalAlpha = .12;
-  ctx.lineWidth = 2;
-  ctx.strokeText("2027", 1000, 250);
+  ctx.fillStyle = red;
+  ctx.font = `900 122px ${SANS}`;
+  ctx.fillText("羊力全开", 540, 202);
+  ctx.font = `900 136px ${SANS}`;
+  ctx.fillText("迎新年", 540, 326);
+  ctx.font = "italic 700 37px Georgia,serif";
+  ctx.fillText("Happy new year", 540, 382);
   ctx.restore();
 
-  ctx.textAlign = "left";
-  ctx.fillStyle = palette.secondary;
-  ctx.font = `500 25px ${SANS}`;
-  ctx.fillText("NEW YEAR, NEW CHAPTER", 96, 116);
-  ctx.fillStyle = palette.accent;
-  ctx.fillRect(96, 145, 210, 2);
+  ctx.save();
+  ctx.fillStyle = red;
+  ctx.beginPath();
+  ctx.arc(540, 740, 348, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = gold;
+  for (const dot of ringDots) {
+    ctx.globalAlpha = dot.a;
+    ctx.beginPath();
+    ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = paper;
+  ctx.beginPath();
+  ctx.arc(540, 740, 306, 0, Math.PI * 2);
+  ctx.fill();
 
-  ctx.fillStyle = palette.primary;
-  ctx.font = `600 98px ${SERIF}`;
-  ctx.fillText("新年快乐", 88, 374);
-  drawScribble(405, palette.accent);
-  ctx.fillStyle = palette.secondary;
-  ctx.font = `400 30px ${SANS}`;
-  ctx.fillText("岁序更新 · 万事胜意", 96, 468);
-  drawSheepSticker(state.sticker, palette);
+  ctx.strokeStyle = red;
+  ctx.fillStyle = red;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 60; i += 1) {
+    const angle = -Math.PI / 2 + i * Math.PI / 30;
+    const major = i % 5 === 0;
+    const inner = major ? 250 : 266;
+    const outer = 278;
+    const innerX = 540 + Math.cos(angle) * inner;
+    const innerY = 740 + Math.sin(angle) * inner;
+    const outerX = 540 + Math.cos(angle) * outer;
+    const outerY = 740 + Math.sin(angle) * outer;
+    const inMessageZone = (x, y) => x > MESSAGE_BOX.x - 24 && x < MESSAGE_BOX.x + MESSAGE_BOX.width + 24 && y > MESSAGE_BOX.y - 20 && y < MESSAGE_BOX.y + MESSAGE_BOX.height + 20;
+    if (inMessageZone(innerX, innerY) || inMessageZone(outerX, outerY)) continue;
+    if (major) {
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(innerX, innerY);
+      ctx.lineTo(outerX, outerY);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(outerX, outerY, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.font = `700 40px ${SANS}`;
+  ctx.textAlign = "center";
+  ctx.save();
+  ctx.translate(355, 552);
+  ctx.rotate(-.18);
+  ctx.fillText("2026", 0, 0);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(735, 552);
+  ctx.rotate(.18);
+  ctx.fillText("2027", 0, 0);
+  ctx.restore();
+  ctx.restore();
+
+  drawFootprints();
+  drawSheepSticker(state.sticker, { ...palette, bg: paper, accent: red });
 
   if (includeText) {
-    const message = state.message.trim() || "点这里写祝福";
-    let fontSize = state.message.trim() ? 62 : 50;
-    let lines = [];
-    while (fontSize >= 40) {
-      ctx.font = `500 ${fontSize}px ${SERIF}`;
-      lines = wrapText(message, 820);
-      if (lines.length <= 6) break;
-      fontSize -= 2;
-    }
-    ctx.fillStyle = palette.primary;
+    const layout = getMessageLayout();
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = red;
     ctx.globalAlpha = state.message.trim() ? 1 : .58;
-    const lineHeight = fontSize * 1.62;
-    lines.slice(0, 6).forEach((line, index) => {
-      ctx.fillText(line, 96, 584 + index * lineHeight);
+    ctx.font = `600 ${layout.fontSize}px ${SERIF}`;
+    layout.lines.forEach((line, index) => {
+      ctx.fillText(line, 540, MESSAGE_BOX.y + layout.paddingTop + layout.fontSize + index * layout.lineHeight);
     });
-    ctx.globalAlpha = 1;
+    ctx.restore();
 
-    ctx.fillStyle = palette.secondary;
-    ctx.font = `400 48px ${SANS}`;
-    const signature = `—— ${state.name.trim() || "你的朋友"}`;
-    ctx.fillText(signature, 96, 1230, 700);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.fillStyle = paper;
+    ctx.globalAlpha = state.name.trim() ? .9 : .62;
+    ctx.font = `400 34px ${SANS}`;
+    const signature = state.name.trim() || "点这里署名";
+    ctx.fillText(signature, 540, 1152, 620);
+    ctx.restore();
   }
 
   ctx.save();
-  ctx.strokeStyle = palette.accent;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(866, 1168, 88, 88);
-  ctx.fillStyle = palette.primary;
   ctx.textAlign = "center";
-  ctx.font = `600 44px ${SERIF}`;
-  ctx.fillText("福", 910, 1227);
+  ctx.fillStyle = paper;
+  ctx.font = `800 76px ${SERIF}`;
+  ctx.fillText("奔赴新岁", 540, 1240);
+  ctx.fillText("步履生风", 540, 1324);
+  ctx.globalAlpha = .72;
+  ctx.font = `500 21px ${SANS}`;
+  ctx.fillText("HAPPY NEW YEAR · 2027", 540, 1384);
   ctx.restore();
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = palette.secondary;
-  ctx.font = `400 23px ${SANS}`;
-  ctx.fillText("愿所念皆如愿 · 2027", 96, 1340);
 
   canvas.setAttribute("aria-label", `2027新年贺卡。祝福：${state.message || "尚未填写"}。署名：${state.name || "你的朋友"}。贴纸：${STICKER_NAMES[state.sticker]}。`);
 }
@@ -444,14 +528,9 @@ function drawBase(includeText = true) {
 function render() {
   drawBase(false);
   document.getElementById("canvasFrame").dataset.theme = state.theme;
-  const message = state.message.trim() || "点这里写祝福";
-  let fontSize = state.message.trim() ? 62 : 50;
-  while (fontSize >= 40) {
-    ctx.font = `500 ${fontSize}px ${SERIF}`;
-    if (wrapText(message, 820).length <= 6) break;
-    fontSize -= 2;
-  }
-  messageInput.style.fontSize = `${fontSize / 10.8}cqw`;
+  const layout = getMessageLayout();
+  messageInput.style.fontSize = `${layout.fontSize / 10.8}cqw`;
+  messageInput.style.paddingTop = `${layout.paddingTop / 10.8}cqw`;
 }
 
 function animateFireworks(time) {
@@ -530,7 +609,7 @@ function applyMusic(key, autoplay = false) {
   if (currentMusic !== next) {
     bgm.pause();
     currentMusic = next;
-    bgm.src = `./${next}.mp3?v=202701011610`;
+    bgm.src = `./${next}.mp3?v=202701011759`;
     bgm.load();
     musicToggle.disabled = false;
   }
